@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>BackAlleyRP</title>
+<style>
+/* ---- edit these in the CONFIG block in the script at the bottom ---- */
+html, body { margin: 0; height: 100%; overflow: hidden; background: #050506; font-family: Roboto, "Segoe UI", Arial, sans-serif; color: #fff; }
+
+#bg {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  background-color: #0a0a0c;
+  background-image:
+    radial-gradient(ellipse at 50% -10%, rgba(210,0,20,0.45), rgba(210,0,20,0) 60%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0, rgba(255,255,255,0.03) 2px, transparent 2px, transparent 46px),
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.025) 0, rgba(255,255,255,0.025) 2px, transparent 2px, transparent 110px),
+    linear-gradient(#111114, #060607);
+  background-size: cover;
+  background-position: center;
+}
+#shade {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  background: radial-gradient(ellipse at center, rgba(0,0,0,0) 35%, rgba(0,0,0,0.85) 100%);
+}
+
+#wrap { position: relative; text-align: center; padding-top: 7%; }
+
+#title { font-size: 92px; font-weight: 900; letter-spacing: 1px; text-shadow: 0 4px 24px rgba(0,0,0,0.8); }
+#title span { color: #e02030; text-shadow: 0 0 18px rgba(224,32,48,0.8), 0 0 40px rgba(224,32,48,0.5); animation: flicker 5s infinite; }
+@keyframes flicker { 0%,100%{opacity:1} 92%{opacity:1} 93%{opacity:.55} 94%{opacity:1} 96%{opacity:.7} 97%{opacity:1} }
+
+#tag { font-size: 28px; font-weight: 300; color: #ddd; margin-top: 4px; letter-spacing: 1px; }
+#tag i { font-style: normal; color: #e02030; padding: 0 10px; }
+#hire { color: #4cd964; font-size: 18px; margin-top: 14px; }
+#links { color: #ccc; font-size: 18px; margin-top: 12px; }
+
+#cards { width: 1180px; margin: 60px auto 0 auto; display: flex; }
+.card { flex: 1; background: rgba(0,0,0,0.6); border-left: 3px solid #e02030; padding: 20px; margin: 0 10px; text-align: left; min-height: 120px; }
+#avatar { float: left; width: 110px; height: 110px; margin-right: 20px; background: #15151a; border: 1px solid #333; text-align: center; line-height: 110px; font-size: 54px; font-weight: 900; color: #e02030; }
+#avatar img { width: 110px; height: 110px; display: block; }
+#pname { font-size: 28px; font-weight: 700; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 380px; }
+#welcome { font-size: 14px; letter-spacing: 3px; color: #e02030; font-weight: 700; margin-top: 14px; }
+#sid { font-size: 20px; color: #bbb; margin-top: 8px; }
+.row { font-size: 20px; margin-bottom: 8px; }
+.row b { color: #fff; }
+.row span { color: #ddd; }
+
+#tipbox { margin-top: 70px; font-size: 20px; color: #ddd; height: 60px; }
+#tiphead { font-size: 13px; letter-spacing: 3px; color: #e02030; font-weight: 700; margin-bottom: 10px; }
+#tip { transition: opacity 0.6s; }
+
+#bottom { position: absolute; left: 6%; right: 6%; bottom: 36px; }
+#status { font-size: 15px; color: #ccc; margin-bottom: 8px; }
+#barbg { height: 6px; background: rgba(255,255,255,0.15); }
+#bar { height: 6px; width: 0%; background: #e02030; box-shadow: 0 0 12px rgba(224,32,48,0.9); transition: width 0.4s; }
+#file { font-size: 12px; color: #888; margin-top: 8px; height: 14px; overflow: hidden; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="shade"></div>
+
+<div id="wrap">
+  <div id="title">BackAlley<span>RP</span></div>
+  <div id="tag">Easy Rules<i>&middot;</i>Tons Of Fun<i>&middot;</i>Role Playing</div>
+  <div id="hire">Hiring Staff</div>
+  <div id="links"><span id="site"></span><span id="dot"> &nbsp;&middot;&nbsp; </span><span id="discord"></span></div>
+
+  <div id="cards">
+    <div class="card">
+      <div id="avatar">?</div>
+      <div id="welcome">WELCOME</div>
+      <div id="pname"></div>
+      <div id="sid">...</div>
+    </div>
+    <div class="card">
+      <div class="row"><b>Server:</b> <span id="sname">BackAlleyRP</span></div>
+      <div class="row"><b>Map:</b> <span id="smap">...</span></div>
+      <div class="row"><b>Gamemode:</b> <span id="smode">...</span></div>
+      <div class="row"><b>Slots:</b> <span id="sslots">...</span></div>
+    </div>
+  </div>
+
+  <div id="tipbox">
+    <div id="tiphead">TIPS</div>
+    <div id="tip"></div>
+  </div>
+</div>
+
+<div id="bottom">
+  <div id="status">Initializing...</div>
+  <div id="barbg"><div id="bar"></div></div>
+  <div id="file"></div>
+</div>
+
+<script>
+// ================= CONFIG: change these =================
+var CONFIG = {
+  background: "",                         // full URL of a background picture (leave "" for the dark alley look)
+  website:    "",                         // e.g. "backalleyrp.com" (leave "" to hide)
+  discord:    "discord.gg/NJrcUVVazn",    // your Discord invite
+  serverName: "BackAlleyRP",              // used if the server doesn't send a name
+  tips: [
+    "Press F4 to open the DarkRP menu.",
+    "Press TAB to see who's online. Click a player to see their playtime.",
+    "Respect the rules and respect other players.",
+    "Need help? Ask staff or join our Discord.",
+    "Stay out of the alleys at night..."
+  ]
+};
+// ========================================================
+
+function qs(name) {
+  var m = new RegExp("[?&]" + name + "=([^&]*)").exec(window.location.search);
+  return m ? decodeURIComponent(m[1]) : "";
+}
+function $(id) { return document.getElementById(id); }
+
+// background picture
+if (CONFIG.background) {
+  $("bg").style.backgroundImage = "url('" + CONFIG.background + "')";
+}
+
+// links
+if (CONFIG.website) { $("site").textContent = CONFIG.website; }
+if (CONFIG.discord) { $("discord").textContent = CONFIG.discord; }
+if (!CONFIG.website || !CONFIG.discord) { $("dot").style.display = "none"; }
+
+// ---- Steam name + profile picture ----
+// Browsers can't read Steam directly, so this goes through free "proxy" sites.
+// If you have your own web host with PHP, you can put a proxy there and add it first in this list.
+var PROXIES = [
+  "https://api.allorigins.win/raw?url=",
+  "https://corsproxy.io/?"
+];
+var profileLoaded = false;
+
+function applyProfile(xmlText) {
+  var doc = new DOMParser().parseFromString(xmlText, "text/xml");
+  var nameNode = doc.getElementsByTagName("steamID")[0];
+  var avNode = doc.getElementsByTagName("avatarFull")[0];
+  if (!nameNode) { return false; }
+  $("pname").textContent = nameNode.textContent;
+  if (avNode && avNode.textContent) {
+    var img = new Image();
+    img.onload = function () {
+      var a = $("avatar");
+      a.innerHTML = "";
+      a.appendChild(img);
+    };
+    img.src = avNode.textContent;
+  }
+  return true;
+}
+
+function loadProfile(id, n) {
+  if (profileLoaded || !id || n >= PROXIES.length) { return; }
+  var url = "https://steamcommunity.com/profiles/" + id + "/?xml=1";
+  var xhr = new XMLHttpRequest();
+  xhr.open("GET", PROXIES[n] + encodeURIComponent(url), true);
+  xhr.timeout = 8000;
+  xhr.onload = function () {
+    var ok = false;
+    try { ok = applyProfile(xhr.responseText); } catch (e) { ok = false; }
+    if (ok) { profileLoaded = true; } else { loadProfile(id, n + 1); }
+  };
+  xhr.onerror = xhr.ontimeout = function () { loadProfile(id, n + 1); };
+  xhr.send();
+}
+
+// info the game puts in the URL
+var sid = qs("steamid");
+if (sid) { $("sid").textContent = sid; loadProfile(sid, 0); }
+$("smap").textContent = qs("mapname") || "...";
+$("sname").textContent = CONFIG.serverName;
+
+// called by Garry's Mod
+function GameDetails(servername, serverurl, mapname, maxplayers, steamid, gamemode) {
+  $("sname").textContent = servername || CONFIG.serverName;
+  $("smap").textContent = mapname;
+  $("smode").textContent = gamemode;
+  $("sslots").textContent = maxplayers;
+  if (steamid) { $("sid").textContent = steamid; loadProfile(steamid, 0); }
+}
+
+var filesTotal = 0, filesNeeded = 0;
+function updateBar() {
+  if (filesTotal <= 0) { return; }
+  var pct = Math.max(0, Math.min(100, ((filesTotal - filesNeeded) / filesTotal) * 100));
+  $("bar").style.width = pct + "%";
+}
+function SetFilesTotal(total) { filesTotal = total; updateBar(); }
+function SetFilesNeeded(needed) { filesNeeded = needed; updateBar(); }
+function SetStatusChanged(status) { $("status").textContent = status; }
+function DownloadingFile(name) { $("file").textContent = name; }
+
+// rotating tips
+var tipIndex = 0;
+function showTip() {
+  var t = $("tip");
+  t.style.opacity = 0;
+  setTimeout(function () {
+    t.textContent = CONFIG.tips[tipIndex % CONFIG.tips.length];
+    t.style.opacity = 1;
+    tipIndex++;
+  }, 600);
+}
+showTip();
+setInterval(showTip, 6000);
+</script>
+</body>
+</html>
